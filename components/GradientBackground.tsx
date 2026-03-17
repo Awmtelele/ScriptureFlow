@@ -1,124 +1,65 @@
-import React, { useEffect } from 'react';
-import { StyleSheet, ViewStyle, StyleProp } from 'react-native';
+import React from 'react';
+import { StyleSheet, View, ImageBackground, Dimensions, StyleProp, ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, {
-    useSharedValue,
-    useAnimatedStyle,
-    withRepeat,
-    withSequence,
-    withTiming,
-    Easing,
-} from 'react-native-reanimated';
 
 interface Props {
-    children: React.ReactNode;
-    style?: StyleProp<ViewStyle>;
+  children?: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
 }
 
+const { width, height } = Dimensions.get('window');
+
+// Ultra-subtle micro-noise texture (seamless base64) to simulate matte plastic/paper grain.
+// Very low opacity so it only provides tactile feel, not visible pattern.
+const NOISE_PATTERN = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyBAMAAADsEZWCAAAAGFBMVEUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P0e0AAAABnRSTlMA//////96eeD+AAABLUlEQVR42mJgYGDsYWAQEIAQOEA4QEBAAMKBiD3BwMACAQK8QOQzEMEEBAQBEYIAQQYGCACRAEAEHwOIAOEBxAGEBxAHII4gHIA4gnEAEUACIAwgIUA4AOEAxAGEAxAHIAwgIUA4AGEACQHCAYgDEAcgHEAEkAAIA4gHEAcgHEAEkAAIAxAHEAcgHIA4AGEA4gDEAcQAHA4AIAzgcDAwgPAA4gDEARwOIBwAhxM4IByAcAAcTgAQA8PhAA5XwAGIAzgA4XAFhys4gDhcAWEADhcA4QDEAcThAogDkMNxnAI4DiCO4wDCAMRxHHEchzgA4ThOAFgOII4TiMMAxHEA4jiBcQBxHEEchwGI4wTiAcRxBHEcwDiAcBwnEI4DiOM4gDiOM4jjAOK4gjiOI46LgOI44jkSAQDQ5oP130L3JgAAAABJRU5ErkJggg==';
+
 export default function GradientBackground({ children, style }: Props) {
-    const scaleTop = useSharedValue(1);
-    const translateXTop = useSharedValue(0);
-    const scaleBottom = useSharedValue(1);
-    const translateXBottom = useSharedValue(0);
+  return (
+    <View style={[styles.container, style]}>
+      {/* 
+        Global Illumination Gradient 
+        Simulates a soft pool of light hitting a curved matte surface.
+        Brightest near top-left, shading gently to bottom-right.
+      */}
+      <LinearGradient
+        colors={['#FFFDF7', '#FDF5E6', '#F7EBD3', '#EEDAB5', '#E3C99C']}
+        locations={[0, 0.2, 0.5, 0.8, 1]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      
+      {/* 
+        Micro-noise texture 
+        Blended over the gradient to give it a physical material feel. 
+      */}
+      <ImageBackground
+        source={{ uri: NOISE_PATTERN }}
+        resizeMode="repeat"
+        style={[StyleSheet.absoluteFill, { opacity: 0.35 }]} /* Very subtle opacity */
+      />
 
-    useEffect(() => {
-        // Top warm copper glow — breathe & drift
-        scaleTop.value = withRepeat(
-            withSequence(
-                withTiming(1.14, { duration: 3800, easing: Easing.inOut(Easing.sin) }),
-                withTiming(0.90, { duration: 3800, easing: Easing.inOut(Easing.sin) }),
-            ),
-            -1, true
-        );
-        translateXTop.value = withRepeat(
-            withSequence(
-                withTiming(20, { duration: 4200, easing: Easing.inOut(Easing.sin) }),
-                withTiming(-20, { duration: 4200, easing: Easing.inOut(Easing.sin) }),
-            ),
-            -1, true
-        );
-        // Bottom amethyst glow — offset phase
-        scaleBottom.value = withRepeat(
-            withSequence(
-                withTiming(0.88, { duration: 4600, easing: Easing.inOut(Easing.sin) }),
-                withTiming(1.18, { duration: 4600, easing: Easing.inOut(Easing.sin) }),
-            ),
-            -1, true
-        );
-        translateXBottom.value = withRepeat(
-            withSequence(
-                withTiming(-26, { duration: 5200, easing: Easing.inOut(Easing.sin) }),
-                withTiming(26, { duration: 5200, easing: Easing.inOut(Easing.sin) }),
-            ),
-            -1, true
-        );
-    }, []);
-
-    const topStyle = useAnimatedStyle(() => ({
-        transform: [{ scale: scaleTop.value }, { translateX: translateXTop.value }],
-    }));
-    const bottomStyle = useAnimatedStyle(() => ({
-        transform: [{ scale: scaleBottom.value }, { translateX: translateXBottom.value }],
-    }));
-
-    return (
-        <LinearGradient
-            // Byzantine Dusk: deep violet → dark mahogany → midnight sapphire
-            colors={['#100820', '#1E0B10', '#0B1535']}
-            style={[styles.container, style]}
-            start={{ x: 0.0, y: 0.0 }}
-            end={{ x: 1.0, y: 1.0 }}
-        >
-            {/* Warm copper glow — top center */}
-            <Animated.View style={[styles.glowTop, topStyle]} pointerEvents="none" />
-            {/* Amethyst glow — bottom right */}
-            <Animated.View style={[styles.glowBottom, bottomStyle]} pointerEvents="none" />
-            {/* Subtle mahogany warmth — mid left */}
-            <Animated.View style={styles.glowMid} pointerEvents="none" />
-            {children}
-        </LinearGradient>
-    );
+      {/* 
+        Vignette 
+        Darkens the extreme edges to focus the light pool in the center.
+      */}
+      <View style={styles.vignette} pointerEvents="none" />
+      
+      {children}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1 },
-    glowTop: {
-        position: 'absolute',
-        top: -100,
-        alignSelf: 'center',
-        width: 380,
-        height: 380,
-        borderRadius: 190,
-        backgroundColor: 'rgba(232, 146, 74, 0.07)',
-        shadowColor: '#E8924A',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 1,
-        shadowRadius: 120,
-    },
-    glowBottom: {
-        position: 'absolute',
-        bottom: 40,
-        right: -80,
-        width: 260,
-        height: 260,
-        borderRadius: 130,
-        backgroundColor: 'rgba(168, 123, 212, 0.12)',
-        shadowColor: '#A87BD4',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 1,
-        shadowRadius: 100,
-    },
-    glowMid: {
-        position: 'absolute',
-        top: '35%',
-        left: -60,
-        width: 180,
-        height: 180,
-        borderRadius: 90,
-        backgroundColor: 'rgba(160, 50, 30, 0.08)',
-        shadowColor: '#A0321E',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 1,
-        shadowRadius: 80,
-    },
+  container: {
+    flex: 1,
+    backgroundColor: '#FDF5E6', // fallback
+  },
+  vignette: {
+    ...StyleSheet.absoluteFillObject,
+    borderWidth: 60,
+    borderColor: 'rgba(74, 58, 28, 0.05)',
+    borderRadius: Math.max(width, height) / 2,
+    opacity: 0.8,
+  },
 });

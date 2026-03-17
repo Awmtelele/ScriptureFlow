@@ -1,91 +1,121 @@
 // ═══════════════════════════════════════════════════════════════
-// ScriptureFlow — "Byzantine Dusk" Palette
-// Deep Violet + Warm Copper/Candlelight + Amethyst Highlights
-// Cathedral gradient: violet-indigo → dark mahogany → midnight blue
+// ScriptureFlow — "Silk White" Skeuomorphic Palette
+// Rob Roy golden scale from Kigen.design
+// Warm linen · Golden embossed surfaces · Tactile UI
 // ═══════════════════════════════════════════════════════════════
 
-// Backgrounds — rich gradient layers
-const byzantineViolet = '#100820';    // Deep royal violet (base)
-const richMahogany = '#1E0B08';    // Dark warm mahogany
-const midnightSapphire = '#0B1535';   // Deep midnight blue
-const cardSurface = '#1A0B32';    // Elevated card layer
+// ─── Rob Roy Scale ──────────────────────────────────────────────
+// 50:  #fffaea   100: #ffebc9   200: #ffdc8c   300: #ffd177
+// 400: #ecbf6f   500: #cea763   600: #a98a52   700: #836a3e
+// 800: #594727   900: #302612   950: #1f170a
 
-// Accent — Warm Copper / Candlelight
-const copper = '#E8924A';        // Primary accent — warm candlelight
-const copperLight = '#F2B86A';        // Brighter copper-gold
-const copperGlow = 'rgba(232, 146, 74, 0.12)';
-const copperBorder = 'rgba(232, 146, 74, 0.22)';
+// Backgrounds — warm cream canvas
+const canvas       = '#fffaea';        // rob-roy-50 — primary
+const canvasDeep   = '#ffebc9';        // rob-roy-100 — slightly warmer
+const canvasLight  = '#FFFFFF';        // pure white raised surface
 
-// Secondary — Amethyst
-const amethyst = '#A87BD4';      // Soft violet highlight
-const amethystDim = 'rgba(168, 123, 212, 0.15)';
-const amethystBorder = 'rgba(168, 123, 212, 0.2)';
+// Accent — warm gold
+const accent       = '#cea763';        // rob-roy-500 — primary accent
+const accentLight  = '#ecbf6f';        // rob-roy-400
+const accentBright = '#ffd177';        // rob-roy-300
+const accentDim    = 'rgba(206, 167, 99, 0.12)';
+const accentBorder = 'rgba(206, 167, 99, 0.28)';
 
-// Text — warm parchment
-const parchment = '#F5EAD2';      // Warm aged parchment
-const parchmentMuted = 'rgba(245, 234, 210, 0.52)';
+// Dark / emphasis
+const dark         = '#836a3e';        // rob-roy-700
+const darker       = '#594727';        // rob-roy-800
+const darkest      = '#302612';        // rob-roy-900
+
+// Text
+const textPrimary  = '#1f170a';        // rob-roy-950 — darkest
+const textSecondary= '#a98a52';        // rob-roy-600
+const textMuted    = 'rgba(169, 138, 82, 0.65)';
 
 // Semantic
-const success = '#4CAF7D';
-const danger = '#E05C5C';
+const success      = '#3D7A4A';
+const danger       = '#C0392B';
+
+// Skeuomorphic tokens
+const embossHighlight = 'rgba(255, 255, 255, 0.85)';
+const embossShadow    = 'rgba(0, 0, 0, 0.12)';
+const stitchColor     = 'rgba(131, 106, 62, 0.25)';
+const insetBg         = 'rgba(0, 0, 0, 0.04)';
 
 export const C = {
   // Backgrounds
-  bg: byzantineViolet,
-  surface: cardSurface,
-  card: cardSurface,
-  mahogany: richMahogany,
-  sapphire: midnightSapphire,
+  bg: canvas,
+  bgDark: canvasDeep,
+  bgLight: canvasLight,
+  surface: canvasLight,
+  card: canvasLight,
 
-  // Copper accent
-  copper,
-  copperLight,
-  copperGlow,
-  copperBorder,
+  // Rob Roy accent
+  accent,
+  accentLight,
+  accentBright,
+  accentDim,
+  accentBorder,
 
-  // Amethyst accent
-  amethyst,
-  amethystDim,
-  amethystBorder,
+  // Darker tones
+  dark,
+  darker,
+  darkest,
 
   // Text
-  text: parchment,
-  textMuted: parchmentMuted,
+  text: textPrimary,
+  textMuted: textSecondary,
+  textMutedAlpha: textMuted,
 
   // Semantic
   success,
   danger,
 
-  // Legacy aliases (used by tab bar & old screens)
-  gold: copper,
-  goldLight: copperLight,
-  goldDim: copperGlow,
-  goldBorder: copperBorder,
+  // Skeuo tokens
+  embossHighlight,
+  embossShadow,
+  stitchColor,
+  insetBg,
+
+  // Legacy aliases
+  leather: dark,
+  leatherLight: accent,
+  leatherDim: accentDim,
+  leatherBorder: accentBorder,
+  gold: accentLight,
+  goldDim: accentDim,
+  goldBorder: accentBorder,
+  copper: accent,
+  copperLight: accentLight,
+  copperGlow: accentDim,
+  copperBorder: accentBorder,
+  amethyst: accentLight,
+  amethystDim: accentDim,
+  amethystBorder: accentBorder,
 };
 
 export default {
   light: {
-    text: parchment,
-    background: byzantineViolet,
-    tint: copper,
-    tabIconDefault: 'rgba(245, 234, 210, 0.3)',
-    tabIconSelected: copper,
-    primary: copper,
-    secondary: copperLight,
-    glassBorder: copperBorder,
-    cardBg: `rgba(26, 11, 50, 0.9)`,
-    accent: amethyst,
+    text: textPrimary,
+    background: canvas,
+    tint: dark,
+    tabIconDefault: textSecondary,
+    tabIconSelected: dark,
+    primary: accent,
+    secondary: accentLight,
+    glassBorder: accentBorder,
+    cardBg: canvasLight,
+    accent: accentLight,
   },
   dark: {
-    text: parchment,
-    background: byzantineViolet,
-    tint: copper,
-    tabIconDefault: 'rgba(245, 234, 210, 0.3)',
-    tabIconSelected: copper,
-    primary: copper,
-    secondary: copperLight,
-    glassBorder: copperBorder,
-    cardBg: `rgba(26, 11, 50, 0.9)`,
-    accent: amethyst,
+    text: textPrimary,
+    background: canvas,
+    tint: dark,
+    tabIconDefault: textSecondary,
+    tabIconSelected: dark,
+    primary: accent,
+    secondary: accentLight,
+    glassBorder: accentBorder,
+    cardBg: canvasLight,
+    accent: accentLight,
   },
 };

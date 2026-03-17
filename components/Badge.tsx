@@ -1,20 +1,16 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { FontAwesome } from '@expo/vector-icons';
+import { StyleSheet, View } from 'react-native';
+import { FontAwesome, FontAwesome5 } from '@expo/vector-icons';
 import { BodyText, SerifText } from './StyledText';
+import { LinearGradient } from 'expo-linear-gradient';
 
-const G = {
-    gold: '#E8924A', goldLight: '#F2B86A', goldDim: 'rgba(232,146,74,0.16)',
-    goldBorder: 'rgba(232,146,74,0.32)', text: '#F5EAD2', textMuted: 'rgba(245,234,210,0.52)',
-    navy: '#100820', navyMid: '#1A0B32', navyCard: '#200D3C',
-    ot: '#A87BD4',   // amethyst for Old Testament
-    nt: '#E8924A',   // copper for New Testament
+const S = {
+    accent: '#cea763', accentLight: '#ecbf6f',
+    dark: '#6B5630', text: '#1f170a', textMuted: '#7A6940',
 };
 
-export type BadgeVariant = 'book' | 'ot' | 'nt';
-
 interface Props {
-    variant: BadgeVariant;
+    variant: 'book' | 'ot' | 'nt';
     name: string;
     subtitle?: string;
     unlocked: boolean;
@@ -23,132 +19,122 @@ interface Props {
 export default function Badge({ variant, name, subtitle, unlocked }: Props) {
     if (variant === 'book') {
         return (
-            <View style={[styles.bookBadge, !unlocked && styles.lockedBg]}>
-                <View style={[styles.hexRing, !unlocked && styles.hexRingLocked]}>
-                    <View style={[styles.hexInner, !unlocked && styles.hexInnerLocked]}>
-                        <FontAwesome
-                            name={unlocked ? 'check' : 'lock'}
-                            size={unlocked ? 22 : 16}
-                            color={unlocked ? G.gold : G.textMuted}
-                        />
+            <View style={[{ position: 'relative' }, !unlocked && styles.lockedBadge]}>
+                <View style={styles.bookBadge}>
+                    {/* Convex face volume */}
+                    <LinearGradient
+                        colors={['#FFFFFF', '#FDF8EC', '#F4E8CF']}
+                        locations={[0, 0.6, 1]}
+                        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+                        style={StyleSheet.absoluteFill}
+                    />
+
+                    {/* Physical edge gleams */}
+                    <View style={[styles.highlightTop, { borderRadius: 18 }]} pointerEvents="none" />
+                    <View style={[styles.darkBottom, { borderRadius: 18 }]} pointerEvents="none" />
+
+                    {/* Inset Circular Seal (the book icon background) */}
+                    <View style={styles.sealContainer}>
+                        {unlocked ? (
+                            <FontAwesome5 name="book" size={12} color={S.dark} />
+                        ) : (
+                            <FontAwesome name="lock" size={13} color={S.textMuted} />
+                        )}
                     </View>
+
+                    <BodyText style={[styles.bookText, !unlocked && styles.lockedText]} numberOfLines={2}>
+                        {name}
+                    </BodyText>
                 </View>
-                <BodyText style={[styles.bookBadgeName, !unlocked && styles.lockedText]} numberOfLines={2}>
-                    {name}
-                </BodyText>
-                {unlocked && <BodyText style={styles.bookBadgeUnlocked}>✓ Complete</BodyText>}
             </View>
         );
     }
 
-    // Grand badge — OT or NT
-    const accent = variant === 'ot' ? G.ot : G.nt;
-    const accentDim = variant === 'ot' ? 'rgba(168,123,212,0.16)' : 'rgba(232,146,74,0.16)';
-    const accentBorder = variant === 'ot' ? 'rgba(168,123,212,0.40)' : 'rgba(232,146,74,0.40)';
-    const icon = variant === 'ot' ? 'tablet' : 'star';
-    const label = variant === 'ot' ? 'Old Testament' : 'New Testament';
-    const latin = variant === 'ot' ? 'Vetus Testamentum' : 'Novum Testamentum';
-
+    // Grand Badge
     return (
-        <View style={[
-            styles.grandBadge,
-            { borderColor: unlocked ? accentBorder : G.goldBorder },
-            !unlocked && styles.lockedBg,
-        ]}>
-            {/* Corner ornaments */}
-            <View style={[styles.corner, styles.cornerTL, { borderColor: unlocked ? accent : G.textMuted }]} />
-            <View style={[styles.corner, styles.cornerTR, { borderColor: unlocked ? accent : G.textMuted }]} />
-            <View style={[styles.corner, styles.cornerBL, { borderColor: unlocked ? accent : G.textMuted }]} />
-            <View style={[styles.corner, styles.cornerBR, { borderColor: unlocked ? accent : G.textMuted }]} />
+        <View style={[{ position: 'relative', flex: 1 }, !unlocked && styles.lockedBadge]}>
+            <View style={styles.grandBadge}>
+                {/* Convex face volume */}
+                <LinearGradient
+                    colors={['#FFFFFF', '#FDF8EC', '#F4E8CF']}
+                    locations={[0, 0.6, 1]}
+                    start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+                    style={StyleSheet.absoluteFill}
+                />
+                
+                {/* Main physical edge gleams */}
+                <View style={[styles.highlightTop, { borderRadius: 28 }]} pointerEvents="none" />
+                <View style={[styles.darkBottom, { borderRadius: 28 }]} pointerEvents="none" />
 
-            {unlocked && <View style={[styles.grandGlow, { backgroundColor: accentDim }]} />}
+                {/* Embossed Corners */}
+                <View style={[styles.corner, styles.cornerTL]} />
+                <View style={[styles.corner, styles.cornerTR]} />
+                <View style={[styles.corner, styles.cornerBL]} />
+                <View style={[styles.corner, styles.cornerBR]} />
 
-            {/* Icon ring */}
-            <View style={[
-                styles.grandIconRing,
-                {
-                    borderColor: unlocked ? accentBorder : 'rgba(255,255,255,0.08)',
-                    backgroundColor: unlocked ? accentDim : 'rgba(255,255,255,0.03)'
-                },
-            ]}>
-                <View style={[styles.grandIconInner, { backgroundColor: unlocked ? accent : G.navyMid }]}>
-                    <FontAwesome
-                        name={unlocked ? icon : 'lock'}
-                        size={unlocked ? 32 : 22}
-                        color={unlocked ? G.navy : G.textMuted}
-                    />
-                </View>
+                <FontAwesome name="trophy" size={32} color={S.dark} style={{ marginBottom: 12, opacity: unlocked ? 1 : 0.8 }} />
+                <SerifText style={[styles.grandName, !unlocked && styles.grandNameLocked]}>{name}</SerifText>
+                {subtitle && <BodyText style={styles.grandSub}>{subtitle}</BodyText>}
+
+                {unlocked && (
+                    <View style={styles.sealAwarded}>
+                        <FontAwesome name="star" size={12} color="#FFFDF7" />
+                    </View>
+                )}
+                {!unlocked && <FontAwesome name="lock" size={14} color={S.textMuted} style={styles.grandLock} />}
             </View>
-
-            <View style={[styles.grandSep, { backgroundColor: unlocked ? accent : 'rgba(255,255,255,0.07)' }]} />
-
-            <BodyText style={[styles.grandLatin, { color: unlocked ? accent : G.textMuted }]}>{latin}</BodyText>
-            <SerifText style={[styles.grandName, { color: unlocked ? G.text : G.textMuted }]}>{label}</SerifText>
-
-            {unlocked ? (
-                <>
-                    <BodyText style={[styles.grandCompleted, { color: accent }]}>— Completed —</BodyText>
-                    {subtitle && <BodyText style={styles.grandSubtitle}>{subtitle}</BodyText>}
-                </>
-            ) : (
-                <BodyText style={styles.grandLocked}>{subtitle ?? 'Keep reading to unlock'}</BodyText>
-            )}
         </View>
     );
 }
 
 const styles = StyleSheet.create({
+    // ─── Standard Book Badge ───────────────────────
     bookBadge: {
-        width: 86, alignItems: 'center', paddingTop: 14, paddingBottom: 10,
-        paddingHorizontal: 4, borderRadius: 18,
-        backgroundColor: G.navyCard,
-        borderWidth: 1, borderColor: G.goldBorder,
+        flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 12,
+        borderRadius: 18, gap: 10, backgroundColor: '#FFFDF7', overflow: 'hidden',
+        borderWidth: 1, borderColor: '#ebd7b5',
+        shadowColor: '#4A3A1C', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.14, shadowRadius: 8, elevation: 5,
     },
-    lockedBg: { opacity: 0.45 },
-    hexRing: {
-        width: 50, height: 50, borderRadius: 25,
-        borderWidth: 2, borderColor: G.gold,
-        alignItems: 'center', justifyContent: 'center',
-        marginBottom: 8, backgroundColor: G.goldDim,
-    },
-    hexRingLocked: { borderColor: 'rgba(255,255,255,0.1)', backgroundColor: 'rgba(255,255,255,0.03)' },
-    hexInner: {
-        width: 36, height: 36, borderRadius: 18,
-        backgroundColor: G.goldDim, alignItems: 'center', justifyContent: 'center',
-    },
-    hexInnerLocked: { backgroundColor: 'rgba(255,255,255,0.04)' },
-    bookBadgeName: { fontSize: 11, color: G.text, textAlign: 'center', lineHeight: 15 },
-    lockedText: { color: G.textMuted },
-    bookBadgeUnlocked: { fontSize: 9, color: G.gold, marginTop: 4, letterSpacing: 0.5 },
 
+    // Physical Edge Bevels
+    highlightTop: {
+        position: 'absolute', top: 0, left: 0, right: 0, height: 1.5,
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    },
+    darkBottom: {
+        position: 'absolute', bottom: 0, left: 0, right: 0, height: 2,
+        backgroundColor: 'rgba(64, 46, 12, 0.12)',
+    },
+
+    sealContainer: {
+        width: 28, height: 28, borderRadius: 14,
+        backgroundColor: '#EAE1CE', alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+        borderWidth: 1, borderColor: '#DMC2A5'
+    },
+
+    bookText: { fontSize: 13, color: S.dark, fontWeight: '600' },
+    lockedText: { color: S.textMuted, fontWeight: '400' },
+    lockedBadge: { opacity: 0.65 },
+
+    // ─── Grand Badge (OT/NT) ───────────────────────
     grandBadge: {
         marginHorizontal: 2, paddingVertical: 40, paddingHorizontal: 32,
-        borderRadius: 28, borderWidth: 1.5,
-        alignItems: 'center', backgroundColor: G.navyCard,
+        borderRadius: 28, alignItems: 'center', backgroundColor: '#FFFDF7',
         overflow: 'hidden', position: 'relative',
+        shadowColor: '#4A3A1C', shadowOffset: { width: 3, height: 6 }, shadowOpacity: 0.18, shadowRadius: 12, elevation: 8,
     },
-    grandGlow: {
-        position: 'absolute', width: 260, height: 260, borderRadius: 130,
-        top: -40, alignSelf: 'center',
-    },
-    corner: { position: 'absolute', width: 20, height: 20, borderWidth: 2 },
+    corner: { position: 'absolute', width: 20, height: 20, borderWidth: 2, borderColor: 'rgba(206,167,99,0.35)' },
     cornerTL: { top: 16, left: 16, borderRightWidth: 0, borderBottomWidth: 0, borderTopLeftRadius: 6 },
     cornerTR: { top: 16, right: 16, borderLeftWidth: 0, borderBottomWidth: 0, borderTopRightRadius: 6 },
     cornerBL: { bottom: 16, left: 16, borderRightWidth: 0, borderTopWidth: 0, borderBottomLeftRadius: 6 },
     cornerBR: { bottom: 16, right: 16, borderLeftWidth: 0, borderTopWidth: 0, borderBottomRightRadius: 6 },
-
-    grandIconRing: {
-        width: 110, height: 110, borderRadius: 55, borderWidth: 2,
-        alignItems: 'center', justifyContent: 'center', marginBottom: 24,
+    grandName: { fontSize: 20, color: S.text, textAlign: 'center', marginBottom: 4 },
+    grandNameLocked: { color: S.dark },
+    grandSub: { fontSize: 12, color: S.textMuted, textAlign: 'center' },
+    sealAwarded: {
+        position: 'absolute', top: 16, right: 16, width: 24, height: 24, borderRadius: 12,
+        backgroundColor: S.accent, alignItems: 'center', justifyContent: 'center',
+        shadowColor: '#4A3A1C', shadowOffset: { width: 1, height: 2 }, shadowOpacity: 0.20, shadowRadius: 3, elevation: 3,
     },
-    grandIconInner: {
-        width: 80, height: 80, borderRadius: 40,
-        alignItems: 'center', justifyContent: 'center',
-    },
-    grandSep: { width: 48, height: 2, borderRadius: 1, marginBottom: 16, opacity: 0.7 },
-    grandLatin: { fontSize: 11, letterSpacing: 2.5, textTransform: 'uppercase', marginBottom: 8 },
-    grandName: { fontSize: 34, color: G.text, marginBottom: 12, textAlign: 'center' },
-    grandCompleted: { fontSize: 14, letterSpacing: 1.5, marginBottom: 10 },
-    grandSubtitle: { fontSize: 12, color: G.textMuted, textAlign: 'center', lineHeight: 18 },
-    grandLocked: { fontSize: 13, color: G.textMuted, textAlign: 'center' },
+    grandLock: { position: 'absolute', top: 20, right: 20 },
 });
